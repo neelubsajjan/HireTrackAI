@@ -1,0 +1,14 @@
+{
+  "name": "hiretrack-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Smart career and internship management platform",
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm:dev --prefix server\" \"npm:dev --prefix client\"",
+    "build": "npm run build --prefix client",
+    "test": "npm test --prefix server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
