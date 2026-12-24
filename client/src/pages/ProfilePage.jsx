@@ -9,6 +9,12 @@ import { initials } from '../utils/format.js';
 const listFields = ['skills', 'preferredRoles', 'careerInterests'];
 function joinList(value) { return Array.isArray(value) ? value.join(', ') : ''; }
 function splitList(value) { return value.split(',').map((item) => item.trim()).filter(Boolean); }
+function toFormProfile(profile) {
+  return {
+    ...profile,
+    ...Object.fromEntries(listFields.map((field) => [field, joinList(profile[field])]))
+  };
+}
 
 export default function ProfilePage() {
   const { user, setUser } = useAuth();
@@ -20,9 +26,7 @@ export default function ProfilePage() {
 
   useEffect(() => {
     api.get('/profile').then(({ data }) => {
-      const profile = { ...data.user };
-      listFields.forEach((field) => { profile[field] = joinList(profile[field]); });
-      setForm(profile);
+      setForm(toFormProfile(data.user));
     }).catch((reason) => setError(getErrorMessage(reason))).finally(() => setLoading(false));
   }, []);
 
@@ -39,8 +43,7 @@ export default function ProfilePage() {
       const { data } = await api.put('/profile', payload);
       setUser(data.user);
       setSuccess('Your profile has been saved.');
-      listFields.forEach((field) => { data.user[field] = joinList(data.user[field]); });
-      setForm(data.user);
+      setForm(toFormProfile(data.user));
     } catch (reason) { setError(getErrorMessage(reason)); }
     finally { setSaving(false); }
   }
